@@ -1,6 +1,160 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Découvrez 20 produits et retrouvez les offres des marchands avec DealRadar."><title>DealRadar — Trouvez votre prochain achat</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7f3;color:#19352b;font:16px system-ui,sans-serif}a{color:inherit}main,header,footer{max-width:1180px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center}.logo{font-size:26px;font-weight:900}nav a{margin-left:16px}.hero{background:#173e32;color:white;padding:clamp(24px,6vw,65px);border-radius:26px}h1{font-size:clamp(36px,6vw,65px);line-height:1.05;margin:15px 0}h1 span{color:#c6e8a4}p{line-height:1.6}button,input,select{font:inherit;border-radius:10px;padding:12px;border:1px solid #d5ded5}button{cursor:pointer;background:#173e32;color:white;font-weight:700}input,select{background:white;min-width:0}.search{display:flex;gap:8px;flex-wrap:wrap}.search input{flex:1}.hero button{background:#c6e8a4;color:#173e32}.cats{display:flex;gap:8px;overflow:auto;padding:12px 0}.cats button{white-space:nowrap;background:white;color:#173e32}.cats .active{background:#173e32;color:white}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}article,.panel{background:white;border:1px solid #e0e7df;border-radius:18px;padding:18px}.visual{background:#e8f0e2;border-radius:12px;padding:24px;text-align:center;font-size:42px}.category{font-size:12px;text-transform:uppercase;font-weight:800;color:#52734d}h3{margin:8px 0}.offer{display:block;text-align:center;padding:11px;margin:8px 0;border-radius:9px;background:#173e32;color:white;text-decoration:none;font-weight:700}.secondary{background:#eef2ec;color:#173e32}.small{font-size:13px;color:#526459}.panel{margin-top:24px}.panel form{display:flex;flex-wrap:wrap;gap:8px}.saved{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}footer{font-size:13px}details{margin:12px 0}summary{cursor:pointer;font-weight:700}@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}article{padding:10px}main,header,footer{padding:12px}nav{display:none}.offer{font-size:13px}.visual{padding:15px}}@media(max-width:360px){.grid{grid-template-columns:1fr}}
-</style></head><body><header><div class="logo">✦ dealradar</div><nav><a href="#catalogue">Découvrir</a><a href="#favoris">Mes objectifs</a></nav></header><main><section class="hero"><small>LE SHOPPING INTELLIGENT</small><h1>Le bon achat,<br><span>au bon moment.</span></h1><p>Explore les produits et consulte les offres des marchands avant de choisir.</p><form class="search" id="searchForm"><input id="search" type="search" aria-label="Rechercher" placeholder="Quel produit recherches-tu ?"><button>Rechercher</button></form></section><section id="catalogue"><h2>Explore le catalogue</h2><p>20 produits · 9 univers · Accès gratuit</p><p class="small">Les liens Amazon sont affiliés : nous pouvons percevoir une commission sur les achats éligibles. Les liens ouvrent des recherches marchandes, pas des offres vérifiées. Prix, stocks et livraison à vérifier chez les vendeurs.</p><div id="cats" class="cats"></div><p id="count" role="status"></p><div id="products" class="grid"></div></section><section id="favoris" class="panel"><h2>Mes objectifs de prix</h2><p>Enregistre un prix cible sur cet appareil. Pas de surveillance automatique ni de notification.</p><form id="targetForm"><select id="choice" aria-label="Produit"></select><input id="target" type="number" min="1" step="0.01" required placeholder="Prix cible (€)" aria-label="Prix cible"><button>Enregistrer</button></form><div id="saved"></div></section></main><footer><p>© 2026 DealRadar. En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.</p><details><summary>Fonctionnement et confidentialité</summary><p>Les objectifs de prix sont enregistrés localement dans votre navigateur. Vous pouvez les supprimer depuis la rubrique Mes objectifs. Aucun compte visiteur ni outil publicitaire ou analytique n'est intégré à cette version. Les liens externes ouvrent des sites soumis à leurs propres politiques. L'hébergeur peut traiter des données techniques nécessaires au fonctionnement du site.</p></details><p>Hébergement : Vercel. Informations légales de l’éditeur à compléter avant promotion publique.</p></footer><script>
-const data=[['Nike Air Force 1 07','Mode','👟','Sneakers classiques pour le quotidien.'],['Adidas Samba OG','Mode','👟','Sneakers au style rétro.'],['Apple AirPods Pro 3','High-tech','🎧','Écouteurs sans fil.'],['Sony WH-1000XM5','High-tech','🎧','Casque sans fil à réduction de bruit.'],['Samsung Galaxy A56 5G','High-tech','📱','Smartphone compatible 5G.'],['PlayStation 5 Slim','Loisirs','🎮','Console de jeux. Vérifier la version avec ou sans lecteur.'],['Nintendo Switch 2','Loisirs','🎮','Console de jeux hybride.'],['LEGO 10328 Bouquet de roses','Loisirs','🧱','Bouquet décoratif à construire.'],['Ninja AF400EU','Cuisine','🍳','Friteuse à air à deux compartiments.'],['Tefal Ingenio Unlimited','Cuisine','🍳','Ustensiles de cuisson à poignée amovible.'],['Dyson V8','Maison','🧹','Aspirateur balai sans fil.'],['Philips Hue White Ambiance E27','Maison','💡','Ampoule connectée à lumière blanche réglable.'],['Dior Sauvage Eau de Parfum 100 ml','Beauté','🧴','Eau de parfum, format 100 ml.'],['CeraVe Gel Moussant 236 ml','Beauté','🧴','Gel nettoyant moussant.'],['Garmin Forerunner 55','Sport','⌚','Montre GPS pour la course.'],['Adidas Tiro League ballon taille 5','Sport','⚽','Ballon de football taille 5.'],['Kinderkraft GRANDE PLUS','Bébé','🍼','Poussette pour les déplacements.'],['Philips Avent Natural Response 260 ml','Bébé','🍼','Biberon de 260 ml.'],['Michelin compresseur digital 12 V','Auto','🚗','Compresseur pour pneus.'],['Kärcher K 3 Power Control','Jardin','🌱','Nettoyeur haute pression.']];
-const stores=[{name:'Amazon',affiliate:true,url:q=>'https://www.amazon.fr/s?k='+encodeURIComponent(q)+'&tag=dealradar05e-21'},{name:'Google Shopping',affiliate:false,url:q=>'https://www.google.com/search?tbm=shop&q='+encodeURIComponent(q)}];const $=id=>document.getElementById(id),norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const el=(tag,t='',c='')=>{const n=document.createElement(tag);n.textContent=t;n.className=c;return n};let cat='Tout';function render(){const q=norm($('search').value.trim());const items=data.map((p,i)=>({p,i})).filter(({p})=>(cat==='Tout'||p[1]===cat)&&norm(p.join(' ')).includes(q));$('count').textContent=items.length+' produit(s)';$('products').replaceChildren();for(const {p,i} of items){const a=el('article');a.append(el('div',p[2],'visual'),el('p',p[1],'category'),el('h3',p[0]),el('p',p[3],'small'));for(const s of stores){const l=el('a',s.affiliate?'Voir sur '+s.name+' · affilié':'Comparer via '+s.name,'offer'+(s.affiliate?'':' secondary'));l.href=s.url(p[0]);l.target='_blank';l.rel=s.affiliate?'sponsored noopener':'noopener';a.append(l)}const b=el('button','Fixer un prix cible','secondary');b.onclick=()=>{$('choice').value=i;$('favoris').scrollIntoView({behavior:'smooth'});$('target').focus()};a.append(b);$('products').append(a)}}for(const c of ['Tout',...new Set(data.map(p=>p[1]))]){const b=el('button',c,c==='Tout'?'active':'');b.onclick=()=>{cat=c;for(const x of $('cats').children)x.classList.toggle('active',x===b);render()};$('cats').append(b)}data.forEach((p,i)=>{const o=el('option',p[0]);o.value=i;$('choice').append(o)});$('search').oninput=render;$('searchForm').onsubmit=e=>{e.preventDefault();render();$('catalogue').scrollIntoView({behavior:'smooth'})};let saved=[];try{const v=JSON.parse(localStorage.getItem('dr-v2-targets')||'[]');if(Array.isArray(v))saved=v.filter(x=>x&&data[x.i]&&Number.isFinite(x.n))}catch{}function save(){try{localStorage.setItem('dr-v2-targets',JSON.stringify(saved))}catch{alert('Stockage local indisponible.')}draw()}function draw(){$('saved').replaceChildren();if(!saved.length)$('saved').append(el('p','Aucun objectif enregistré.','small'));saved.forEach((x,i)=>{const r=el('div','','saved');r.append(el('span',data[x.i][0]+' — '+x.n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'})));const b=el('button','Supprimer');b.onclick=()=>{saved.splice(i,1);save()};r.append(b);$('saved').append(r)})}$('targetForm').onsubmit=e=>{e.preventDefault();const i=Number($('choice').value),n=Number($('target').value);if(!data[i]||!Number.isFinite(n)||n<1)return;saved=saved.filter(x=>x.i!==i);saved.push({i,n});save();$('target').value=''};render();draw();
-</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Découvrez des idées shopping et retrouvez les offres des marchands avec DealRadar.">
+<title>DealRadar — Trouvez votre prochain bon plan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#17233b;font:16px system-ui}
+header{background:#101b32;color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center}
+header strong{font-size:26px}
+header span{color:#55e3ae}
+main,footer{max-width:1100px;margin:auto;padding:20px}
+.hero{background:linear-gradient(120deg,#172b50,#245d72);color:white;padding:32px;border-radius:22px}
+h1{font-size:clamp(28px,5vw,46px);margin:0 0 12px}
+input{width:100%;padding:16px;border:1px solid #ccd4df;border-radius:12px;font:inherit;margin:20px 0 10px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px 0}
+button,a.cta{cursor:pointer;border:0;border-radius:10px;padding:12px;font:inherit}
+nav button{white-space:nowrap;background:white}
+nav button.active{background:#172b50;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.product{background:white;border:1px solid #e1e6ef;border-radius:18px;padding:16px}
+.visual{height:115px;background:#edf2f8;border-radius:12px;display:grid;place-items:center;font-size:54px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.fav{background:#edf2f8}
+.cta{display:block;background:#126447;color:white;text-align:center;text-decoration:none;font-weight:bold}
+.share{background:transparent;color:#345;padding:10px 0}
+small{color:#526174}
+footer{font-size:13px}
+header button{background:#293b58;color:white}
+</style>
+</head>
+<body>
+<header>
+<strong>Deal<span>Radar</span></strong>
+<button id="favorites">♡ Favoris</button>
+</header>
+<main>
+<section class="hero">
+<h1>Les bonnes trouvailles commencent ici.</h1>
+<p>Idées cadeaux de Noël, shopping et produits à découvrir. Consultez les prix actuels directement chez le marchand.</p>
+</section>
+<input id="search" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher un produit">
+<nav id="categories" aria-label="Catégories"></nav>
+<p><small>Liens affiliés : en tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.</small></p>
+<h2 id="heading">Notre sélection shopping</h2>
+<div id="products" class="grid"></div>
+</main>
+<footer>
+<p>DealRadar • Sélection indépendante. Les prix, disponibilités et conditions sont indiqués par les marchands. Aucun prix ni rabais n'est vérifié automatiquement.</p>
+<p>Les favoris sont conservés localement sur votre appareil.</p>
+</footer>
+<script>
+const catalog=[
+['Nike Air Force 1 07','Mode','👟'],
+['Adidas Samba OG','Mode','👟'],
+['New Balance 530','Mode','👟'],
+['Apple AirPods 4','High-tech','🎧'],
+['Samsung Galaxy A56','High-tech','📱'],
+['JBL Flip 7','High-tech','🔊'],
+['Anker Nano chargeur USB C','High-tech','🔌'],
+['Sony DualSense PS5','Gaming','🎮'],
+['Nintendo Switch 2','Gaming','🎮'],
+['Logitech G502 HERO','Gaming','🖱️'],
+['Philips OneBlade','Beauté','🪒'],
+['CeraVe crème hydratante','Beauté','🧴'],
+['Remington sèche cheveux','Beauté','💨'],
+['Ninja Air Fryer','Maison','🍟'],
+['Philips Hue ampoule','Maison','💡'],
+['Dyson V8','Maison','🧹'],
+['Tefal Ingenio','Maison','🍳'],
+['Garmin Forerunner 55','Sport','⌚'],
+['Optimum Nutrition Gold Standard Whey','Sport','🏋️'],
+['Adidas ballon de football','Sport','⚽']
+];
+
+let category='Tout',only=false,favs=[];
+try{
+favs=JSON.parse(localStorage.getItem('dr-favs')||'[]')
+}catch{}
+if(!Array.isArray(favs))favs=[];
+
+const $=id=>document.getElementById(id);
+const link=n=>'https://www.amazon.fr/s?k='+encodeURIComponent(n)+'&tag=dealradar05e-21';
+
+function render(){
+$('categories').innerHTML='';
+
+for(const c of ['Tout',...new Set(catalog.map(p=>p[1]))]){
+const b=document.createElement('button');
+b.textContent=c;
+b.className=c===category?'active':'';
+b.onclick=()=>{category=c;render()};
+$('categories').append(b)
+}
+
+$('favorites').textContent=(only?'♥':'♡')+' Favoris ('+favs.length+')';
+$('heading').textContent=only?'Mes favoris':'Notre sélection shopping';
+
+const q=$('search').value.toLowerCase();
+$('products').innerHTML='';
+
+for(const [i,p] of catalog.entries()){
+if((category!=='Tout'&&p[1]!==category)||(only&&!favs.includes(i))||!p.join(' ').toLowerCase().includes(q))continue;
+
+const a=document.createElement('article');
+a.className='product';
+a.innerHTML=`
+<div class="visual" aria-hidden="true">${p[2]}</div>
+<div class="top">
+<small>${p[1]}</small>
+<button class="fav" aria-label="Ajouter ou retirer des favoris" aria-pressed="${favs.includes(i)}">${favs.includes(i)?'♥':'♡'}</button>
+</div>
+<h3>${p[0]}</h3>
+<p><small>Prix à consulter sur Amazon</small></p>
+<a class="cta" href="${link(p[0])}" target="_blank" rel="sponsored noopener noreferrer">Voir sur Amazon ↗</a>
+<button class="share">Partager ce produit</button>`;
+
+a.querySelector('.fav').onclick=()=>{
+favs=favs.includes(i)?favs.filter(x=>x!==i):[...favs,i];
+try{
+localStorage.setItem('dr-favs',JSON.stringify(favs))
+}catch{}
+render()
+};
+
+a.querySelector('.share').onclick=async()=>{
+const u=new URL(location.href);
+u.searchParams.set('q',p[0]);
+try{
+if(navigator.share){
+await navigator.share({title:p[0]+' | DealRadar',url:u.href})
+}else{
+await navigator.clipboard.writeText(u.href);
+alert('Lien copié')
+}
+}catch(e){
+if(e.name!=='AbortError')prompt('Copiez ce lien',u.href)
+}
+};
+
+$('products').append(a)
+}
+
+if(!$('products').children.length)
+$('products').textContent='Aucun produit trouvé.'
+}
+
+$('search').value=new URLSearchParams(location.search).get('q')||'';
+$('search').oninput=render;
+$('favorites').onclick=()=>{
+only=!only;
+category='Tout';
+render()
+};
+render();
+</script>
+</body>
+</html>
