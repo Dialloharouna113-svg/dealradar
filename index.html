@@ -5,4 +5,35 @@ const data=[['Nike Air Force 1 07','Mode','👟'],['Adidas Samba OG','Mode','�
 const $=id=>document.getElementById(id), norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let cat='Tout';const stores=[['Amazon','https://www.amazon.fr/s?k='],['Google Shopping','https://www.google.com/search?tbm=shop&q=']];const el=(tag,text,cls)=>{let n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
 function render(){let q=norm($('search').value.trim());let items=data.map((p,i)=>({p,i})).filter(({p})=>(cat==='Tout'||p[1]===cat)&&norm(p.join(' ')).includes(q));$('count').textContent=items.length+' produit(s)';$('products').replaceChildren();for(const {p,i} of items){let a=el('article');a.append(el('div',p[2],'visual'),el('div',p[1],'category'),el('h3',p[0]),el('p','Prix à consulter chez les marchands','muted'));let offers=el('div','','offers');for(const [name,url] of stores){let link=el('a','Rechercher sur '+name,'offer');link.href=url+encodeURIComponent(p[0]);link.target='_blank';link.rel='noopener noreferrer';offers.append(link)}a.append(offers);let b=el('button','Fixer un prix cible','outline');b.onclick=()=>{$('choice').value=i;$('target').focus();$('favoris').scrollIntoView({behavior:'smooth'})};a.append(b);$('products').append(a)}}
 for(const c of ['Tout',...new Set(data.map(p=>p[1]))]){let b=el('button',c,c==='Tout'?'active':'');b.onclick=()=>{cat=c;for(const x of $('cats').children)x.classList.toggle('active',x===b);render()};$('cats').append(b)}data.forEach((p,i)=>{let o=el('option',p[0]);o.value=i;$('choice').append(o)});$('search').oninput=render;$('searchForm').onsubmit=e=>{e.preventDefault();render();$('catalogue').scrollIntoView({behavior:'smooth'})};let saved=[];try{let v=JSON.parse(localStorage.getItem('dr-v2-targets')||'[]');if(Array.isArray(v))saved=v.filter(x=>data[x.i]&&Number.isFinite(x.n))}catch{}function save(){try{localStorage.setItem('dr-v2-targets',JSON.stringify(saved))}catch{alert('Stockage local indisponible : objectifs conservés uniquement pendant cette visite.')}draw()}function draw(){$('saved').replaceChildren();if(!saved.length)$('saved').append(el('p','Aucun objectif enregistré.','muted'));saved.forEach((x,i)=>{let r=el('div','','saved');r.append(el('span',data[x.i][0]+' — '+x.n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'})));let b=el('button','Supprimer');b.onclick=()=>{saved.splice(i,1);save()};r.append(b);$('saved').append(r)})}$('targetForm').onsubmit=e=>{e.preventDefault();let i=Number($('choice').value),n=Number($('target').value);if(!data[i]||!Number.isFinite(n)||n<1)return;saved=saved.filter(x=>x.i!==i);saved.push({i,n});save();$('target').value=''};render();draw();
-</script></body></html>
+
+</script>
+<script>
+const originalRender = render;
+
+render = function() {
+  originalRender();
+  document.querySelectorAll('#products a.offer').forEach(link => {
+    const url = new URL(link.href);
+    if (url.hostname === 'www.amazon.fr') {
+      url.searchParams.set('tag', 'dealradar05e-21');
+      link.href = url.toString();
+      link.rel = 'sponsored noopener noreferrer';
+      link.textContent = 'Voir les offres Amazon';
+    }
+  });
+};
+
+document.querySelector('footer').textContent =
+  '© 2026 DealRadar. En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.';
+
+const notice = document.createElement('p');
+notice.className = 'muted';
+notice.textContent = 'Liens affiliés Amazon : nous pouvons percevoir une commission sur les achats éligibles.';
+document.getElementById('products').before(notice);
+
+document.getElementById('search').oninput = render;
+render();
+</script>
+</body>
+</html>
+
