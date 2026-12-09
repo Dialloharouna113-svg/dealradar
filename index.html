@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fr">
 <head>
@@ -59,6 +58,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .offers{align-items:stretch;flex-direction:column}
 .toolbar h2{font-size:18px}
 }
+
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 20%,#176b65,transparent 55%),#101b32}
+.hero h1{max-width:740px}.product{box-shadow:0 4px 18px #17233b08;transition:transform .18s}.product:hover{transform:translateY(-3px)}
+.visual{background:radial-gradient(circle at 50% 40%,white,#e1eee9);height:160px}.visual img{width:100%;height:100%;object-fit:contain;border-radius:12px}.visual .illustration{position:absolute;bottom:5px;left:8px;font-size:10px;color:#526174}.merchant-links{display:grid;gap:7px;margin-top:auto}.merchant-links .cta{margin:0}.secondary{display:block;border:1px solid #ccd4df;border-radius:10px;padding:9px;text-align:center;text-decoration:none;color:#17233b;font-size:13px}.partner-note{font-size:12px;color:#526174}.trust{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.trust span{background:white;border:1px solid #e1e6ef;border-radius:20px;padding:8px 12px;font-size:13px}.compare{background:#fff;border:1px solid #e1e6ef;border-radius:18px;padding:18px;margin:16px 0}.compare h2{margin:0 0 8px;font-size:20px}.compare p{margin:0;color:#526174;font-size:14px}.product h3{min-height:44px}.product small{font-weight:600}.clear{background:white;border:1px solid #ccd4df;border-radius:12px;padding:10px}.visual svg{width:100px;height:100px;max-width:75%}
 </style>
 </head>
 <body>
@@ -71,12 +74,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <main>
 
 <section class="hero">
-<span class="tag">🎄 Sélection de Noël</span>
-<h1>Votre shopping.<br>En mode radar.</h1>
+<span class="tag">Sélection shopping • France</span>
+<h1>Repérez vos envies.<br>Explorez les offres.</h1>
 <p>Mode, high-tech, gaming, maison et bien plus. Découvrez notre sélection et consultez les offres directement chez les marchands.</p>
 <button id="explore">Explorer la sélection ↓</button>
 </section>
 
+<div class="trust"><span>✓ Accès direct aux marchands</span><span>♡ Favoris sans compte</span><span>✓ Liens affiliés signalés</span></div>
+<section class="compare"><h2>Un radar, plusieurs marchands</h2><p>Consultez les offres disponibles chez nos partenaires. Les prix sont à vérifier chez chaque marchand : aucun classement par prix en temps réel.</p></section>
 <section class="offers">
 <div>
 <h2>🎁 Essais et abonnements</h2>
@@ -88,11 +93,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <div id="catalog">
 <div class="search">
 <input id="search" type="search" placeholder="Rechercher : AirPods, Nike…" aria-label="Rechercher un produit">
-</div>
+<button class="clear" id="clearSearch" type="button">Effacer</button></div>
 
 <nav id="categories" aria-label="Catégories"></nav>
 
-<p class="notice">En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises. Nous pouvons aussi recevoir une commission sur les inscriptions éligibles.</p>
+<p class="notice">En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises. Certains liens sont affiliés : nous pouvons recevoir une commission sur les achats ou inscriptions éligibles.</p>
 
 <div class="toolbar">
 <h2 id="heading">Notre sélection</h2>
@@ -145,6 +150,12 @@ const catalog=[
 ['Kindle Unlimited','Essais et abonnements','📚','https://www.amazon.fr/kindleunlimited?tag=dealradar05e-21','Livres numériques.']
 ];
 
+// Ajouter uniquement des liens Awin approuvés et vérifiés, par nom exact de produit.
+// Exemple de structure (sans lien fictif actif) : {"Nom du produit":[{merchant:"Fnac",url:"..."}]}
+const approvedOffers={};
+// Ajouter uniquement des URL de photos dont les droits d'utilisation sont confirmés.
+const approvedImages={};
+function offersFor(p){return (approvedOffers[p[0]]||[]).filter(o=>o.merchant&&typeof o.url==='string'&&o.url.startsWith('https://'));}
 const $=id=>document.getElementById(id);
 const link=n=>'https://www.amazon.fr/s?k='+encodeURIComponent(n)+'&tag=dealradar05e-21';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -201,16 +212,25 @@ a.className='product';
 
 a.innerHTML=`
 <div class="visual">
-<span aria-hidden="true">${p[2]}</span>
+<span aria-hidden="true">${p[2]}</span><span class="illustration">Illustration</span>
 <button class="fav" aria-label="Favori : ${p[0]}" aria-pressed="${favs.includes(i)}">${favs.includes(i)?'♥':'♡'}</button>
 </div>
-<small>${p[1]} · Amazon</small>
+<small>${p[1]} · ${1+offersFor(p).length} marchand(s)</small>
 <h3>${p[0]}</h3>
 <p>${p[3]?p[4]+' Tarif, essai éventuel et renouvellement à vérifier.':'Prix et disponibilité chez le marchand.'}</p>
-<a class="cta" href="${p[3]||link(p[0])}" target="_blank" rel="sponsored noopener noreferrer">${p[3]?'Découvrir l’offre ↗':'Voir sur Amazon ↗'}</a>
+<div class="merchant-links"><a class="cta" href="${p[3]||link(p[0])}" target="_blank" rel="sponsored noopener noreferrer">${p[3]?'Découvrir l’offre ↗':'Voir sur Amazon ↗'}</a></div>
 <button class="share">Partager ↗</button>
 `;
 
+const photo=approvedImages[p[0]];
+if(typeof photo==='string'&&photo.startsWith('https://')){
+ const img=document.createElement('img');img.src=photo;img.alt=p[0];img.loading='lazy';
+ const visual=a.querySelector('.visual');const placeholder=visual.querySelector('span');const label=visual.querySelector('.illustration');
+ img.onload=()=>{placeholder.hidden=true;label.hidden=true;};img.onerror=()=>img.remove();visual.prepend(img);
+}
+for(const o of offersFor(p)){
+ const l=document.createElement('a');l.className='secondary';l.href=o.url;l.target='_blank';l.rel='sponsored noopener noreferrer';l.textContent='Voir chez '+o.merchant+' ↗';a.querySelector('.merchant-links').append(l);
+}
 a.querySelector('.cta').onclick=()=>{
 try{
 const s=JSON.parse(localStorage.getItem('dr-clicks')||'{}');
@@ -267,6 +287,7 @@ $('catalog').scrollIntoView({behavior:'smooth'})
 
 $('search').value=new URLSearchParams(location.search).get('q')||'';
 $('search').oninput=render;
+$('clearSearch').onclick=()=>{$('search').value='';render();$('search').focus();};
 $('sort').onchange=render;
 $('offers').onclick=()=>show('Essais et abonnements');
 $('explore').onclick=()=>show('Tout');
